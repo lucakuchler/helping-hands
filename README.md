@@ -10,6 +10,6 @@ Einer erstellt einen Raum und schickt den Einladungslink an die anderen. Am best
 
 ## Technik
 
-Eine statische Seite ohne Server und ohne Bauschritt: `index.html` im Browser öffnen genügt. Die Spieler verbinden sich direkt miteinander (PeerJS/WebRTC). Klappt das nicht, laufen die Spieldaten verschlüsselt mit dem Raumcode über öffentliche MQTT-Vermittler.
+Eine statische Seite ohne Server und ohne Bauschritt: `index.html` im Browser öffnen genügt. Die Spieler verbinden sich direkt miteinander (PeerJS/WebRTC). Klappt das nicht, laufen Spitznamen und Positionen leicht verschleiert über öffentliche MQTT-Vermittler.
 
 Mitgeliefert: [PeerJS](https://peerjs.com) (MIT), Schriften Ranchers und Nunito (SIL Open Font License 1.1).
