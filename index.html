@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Helping Hands</title>
+<meta name="claude:search" content="Online party jump and run for 3 to 6 friends in a hand-inked 1930s cartoon look. One player is a sleepwalker who sees only his candlelight, the others are giant hands from the sky that serve as his stepping stones, pull portcullis chains, catch arrows and stroke a giant cat, while each follows a secret mission and one may be a traitor. Every level is a new chain of rooms. Rooms by code, a solo try-out and a local test mode.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Einer schlafwandelt, alle anderen sind seine Hände. Und jede lügt ein bisschen. Für 3 bis 6 Freunde am PC.">
+<meta property="og:title" content="Helping Hands">
+<meta property="og:description" content="Einer schlafwandelt, alle anderen sind seine Hände. Und jede lügt ein bisschen. Für 3 bis 6 Freunde am PC.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--ink:#1d1526;--paper:#f8ebc9;--sal:#e9604a;--gold:#e8ad3e;--dim:#d9cdb4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0c080d;color:var(--paper);overflow:hidden;font:700 16px/1.4 Nunito,system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,.lil{font-family:Ranchers,'Lilita One',system-ui,sans-serif;font-weight:400;margin:0;letter-spacing:.4px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;border:2px solid currentColor;font:900 13px/20px Nunito,system-ui,sans-serif;text-align:center}
+.btn{min-height:48px;padding:8px 24px;border-radius:18px 12px 20px 11px;border:3px solid var(--ink);background:var(--sal);color:var(--ink);font:400 21px Ranchers,'Lilita One',sans-serif;box-shadow:0 5px 0 var(--ink)}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.btn:disabled{filter:grayscale(.8) brightness(.8);cursor:not-allowed}
+.btn.alt{background:var(--paper)}
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;z-index:20;background:rgba(12,8,13,.55)}
+.screen.on{display:flex}
+.panel{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:28px 18px 30px 16px;box-shadow:0 8px 0 var(--ink),0 30px 80px rgba(0,0,0,.6);padding:26px 32px;width:min(760px,100%);max-height:100%;overflow:auto;text-align:center}
+.panel h1{font-size:64px;color:var(--ink);line-height:1}
+.panel h2{font-size:38px;line-height:1.05}
+.panel p{margin:10px 0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px;align-items:center}
+input,select{font:900 18px Nunito,system-ui,sans-serif;padding:10px 14px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);min-height:48px}
+#codeIn{width:130px;text-transform:uppercase;letter-spacing:4px;text-align:center}
+.err{min-height:24px;color:#b0201a;margin-top:10px}
+.small{font-size:14px;color:#5a4e70}
+.code{font:400 60px Ranchers,'Lilita One';letter-spacing:8px;color:var(--ink)}
+#lobbyList{list-style:none;padding:0;margin:14px auto;max-width:420px;text-align:left}
+#lobbyList li{padding:8px 14px;border-radius:12px;background:#fff;border:2px solid var(--ink);margin:6px 0;display:flex;gap:8px;align-items:center}
+#lobbyList .pts{margin-left:auto;color:#5a4e70}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 12px 2px 4px;border-radius:999px;border:2px solid var(--ink);background:#fffc;font-weight:900;white-space:nowrap;color:var(--ink)}
+.chip i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);display:inline-block}
+#roleBadge{display:inline-block;padding:6px 18px;border-radius:14px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:400 30px Ranchers,'Lilita One'}
+#roleText{text-align:left;margin:16px 0}
+.mission{margin:12px 0;padding:14px 18px;border-radius:16px;border:3px dashed var(--ink);background:#fff6dc;text-align:left;font-size:18px}
+.mission .mk{font:400 15px Ranchers,'Lilita One';letter-spacing:.6px;color:#8a6a20;text-transform:uppercase}
+.mission.evil{background:#ffe1e1;border-color:#b0201a}.mission.evil .mk{color:#b0201a}
+#roleKeys{font-size:15px;color:#3a2e48}
+#menu .panel{width:min(900px,100%)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 4px;text-align:left}
+.how div{padding:12px 14px;border-radius:16px 12px 18px 11px;border:3px solid var(--ink);font-size:15px;line-height:1.35}
+.how b{display:block;font:400 21px/1.1 Ranchers,'Lilita One',sans-serif;margin-bottom:4px}
+.how div:nth-child(1){background:#ffd98a}.how div:nth-child(2){background:#a9d3e8}.how div:nth-child(3){background:#f2a890}
+@media(max-width:720px){.how{grid-template-columns:1fr}}
+#roleText ul{margin:8px 0;padding-left:22px}#roleText li{margin:6px 0}#roleText p{margin:6px 0}
+#roleKeys{line-height:2}
+#lobbyHow{max-width:46ch;margin:8px auto}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
+#hudTL{position:absolute;left:18px;top:16px;display:flex;flex-direction:column;gap:8px;width:min(27vw,380px)}
+#hudBadge{align-self:flex-start;padding:5px 14px;border-radius:12px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);color:var(--ink);font:400 22px Ranchers,'Lilita One'}
+#hudMission{padding:9px 13px;border-radius:12px;background:rgba(18,12,26,.85);border:2px dashed rgba(246,234,208,.4);font-size:14px}
+#hudMission.evil{border-color:#ff6b6b;background:rgba(60,10,20,.88)}
+#hudMission::before{content:'Geheim: ';color:var(--gold)}
+#hudMission.evil::before{color:#ff8a8a}
+#hudPlayers{position:absolute;right:18px;top:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.hp{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--dim)}
+#hudBL{position:absolute;left:18px;bottom:16px;max-width:min(64vw,900px);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#hudKeys,#hudSay{padding:7px 12px;border-radius:12px;background:rgba(18,12,26,.8);font-size:14px;line-height:1.7}
+#hudSay{display:flex;gap:4px 14px;flex-wrap:wrap;color:var(--dim);font-size:13px}#hudSay:empty{display:none}
+#hudSecret{padding:9px 13px;border-radius:12px;background:rgba(18,12,26,.85);font-size:14px;color:var(--dim)}
+#hudSecret.know{background:#ffd98a;color:var(--ink);border:3px solid var(--ink)}
+#hudTop{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center;width:40vw}
+#hudRoom{font:400 27px/1.1 Ranchers,'Lilita One',sans-serif;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+#hudHint{display:inline-block;font-size:14px;line-height:1.3;margin-top:4px;padding:5px 12px;border-radius:10px;background:rgba(18,12,26,.72);color:var(--dim)}
+#hudDots{display:flex;gap:7px;justify-content:center;margin-bottom:5px}#hudDots i{width:13px;height:13px;border-radius:50%;border:3px solid var(--ink);background:#5a4e70}#hudDots i.done{background:#8ff0b4}#hudDots i.now{background:#ffd35a;transform:scale(1.25)}
+#slapBar{height:6px;border-radius:4px;background:rgba(246,234,208,.15);overflow:hidden;margin-top:5px}#slapFill{height:100%;background:#f8ebc9}
+#muteBtn{position:fixed;right:14px;bottom:14px;z-index:30;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:12px;padding:4px 12px;font-size:13px;font-weight:900;min-height:32px}
+#pause{background:rgba(12,8,13,.7)}
+#resLog{text-align:left;margin:14px 0;padding:12px 18px;border-radius:16px;border:3px solid var(--ink);background:#ffe9b8}#resLog h3{font:400 24px Ranchers,'Lilita One',sans-serif;margin:0 0 4px}#resLog ul{margin:0;padding-left:20px}#resLog li{margin:3px 0;font-size:15px}#resLog p{margin:0}
+#hudBR{position:absolute;right:18px;bottom:60px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#oilBox{padding:7px 12px 9px;border-radius:12px;background:rgba(18,12,26,.8)}
+#drops{display:flex;gap:6px;margin-top:4px}
+#drops i{width:18px;height:24px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#3a2e48;border:2px solid #170f1c;display:inline-block}
+#drops i.on{background:#ffb13b;box-shadow:0 0 10px #ffb13b}
+#dropsLabel,#kraftLabel{font-size:12px;color:var(--dim)}
+#kraftBox{width:220px;padding:8px 12px;border-radius:12px;background:rgba(18,12,26,.8)}
+#kraftBar{height:12px;border-radius:7px;background:rgba(246,234,208,.15);overflow:hidden;margin-top:4px}
+#kraftFill{height:100%;width:100%}
+#flashKey{font-size:13px;color:var(--dim)}
+#banner{position:fixed;left:50%;top:29%;width:min(90vw,900px);transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.25s;pointer-events:none;text-align:center;z-index:15}
+#banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#bnT{font:400 54px Ranchers,'Lilita One';-webkit-text-stroke:2px #170f1c;text-shadow:0 5px 0 #170f1c}
+#bnS{font-size:20px;text-shadow:0 2px 6px #000}
+#flashOv{position:fixed;inset:0;background:#fff6d8;opacity:0;pointer-events:none;z-index:9}
+/* messages about the connection, what to do next, replay */
+.pill{position:fixed;left:50%;transform:translateX(-50%);display:none;padding:10px 20px;border-radius:16px 12px 18px 11px;border:3px solid var(--ink);background:var(--gold);color:var(--ink);font-weight:900;z-index:28;text-align:center;box-shadow:0 5px 0 var(--ink)}
+.pill.on{display:block}
+#netPill{top:96px;background:#f2a890}#focusPill{top:46%;font-size:20px;cursor:pointer}
+#coach{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);display:none;max-width:min(60vw,760px);padding:10px 22px;border-radius:18px 13px 20px 12px;border:3px solid var(--ink);background:#fff3cf;color:var(--ink);font-size:20px;line-height:1.4;text-align:center;box-shadow:0 5px 0 var(--ink);z-index:12;pointer-events:none}
+#coach.on{display:block}
+#hold{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);display:none;width:min(560px,92vw);padding:20px 26px;border-radius:24px 16px 26px 14px;border:4px solid var(--ink);background:var(--paper);color:var(--ink);text-align:center;box-shadow:0 8px 0 var(--ink);z-index:27}
+#hold.on{display:block}#hold b{display:block;font:400 28px/1.15 Ranchers,'Lilita One',sans-serif;margin-bottom:6px}#hold .btn{margin-top:14px}
+#replay{background:none;align-items:stretch;justify-content:space-between;flex-direction:column;padding:0;pointer-events:none}
+#replay .top,#replay .bot{background:#0c080d;padding:14px 24px;text-align:center}
+#replay h2{font-size:34px;color:var(--gold)}#repNo{font-size:14px;color:var(--dim)}#repText{font-size:23px;font-weight:900;line-height:1.35;max-width:900px;margin:0 auto}
+#replay .btn{pointer-events:auto;margin-top:10px;min-height:40px;font-size:17px;padding:4px 18px}
+#oilBox.low{animation:low .5s infinite alternate}@keyframes low{to{background:#7a2414}}
+#drops b{font-size:15px;color:var(--gold)}
+#lobbyList li.gone{opacity:.55}.kick{border:0;background:none;font-size:18px;min-width:32px;min-height:32px}
+#invRow,#linkOut{display:none}.invited #invRow{display:flex}.invited .own{display:none}#linkOut{width:min(420px,80%);font-size:14px}
+#lobbyNote{font-weight:900;color:#8a3a1c}#lobbyNote:empty{display:none}
+.check{display:inline-flex;gap:10px;align-items:center;font-weight:900}.check input{min-height:0;width:22px;height:22px}
+#roomList{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:12px}#roomList:empty{display:none}
+#warmend ul{text-align:left;margin:14px auto;padding-left:22px;max-width:560px}#warmend li{margin:8px 0}
+.rmedal{font:400 15px Ranchers,'Lilita One',sans-serif;letter-spacing:.4px;color:#8a3a1c}
+/* vote + results */
+.vrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:#fff;border:2px solid var(--ink);margin:8px 0;flex-wrap:wrap}
+.vwho{min-width:130px;text-align:left}
+.vopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1}@media(max-width:700px){.vopts{grid-template-columns:1fr}}
+#vote .panel{width:min(1000px,100%)}#voteLeft{font-weight:900;color:#8a3a1c}
+.vopt{padding:8px 12px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);font-size:13px;line-height:1.3;min-height:44px;text-align:left}.vopt b{display:block;font-weight:900;font-size:15px}
+.vopt.sel{background:var(--gold);box-shadow:0 0 0 3px var(--ink)}
+.vopt.evil{color:#b0201a}
+.rrow{display:grid;grid-template-columns:170px 1fr 90px;gap:4px 14px;align-items:center;padding:10px 14px;border-radius:14px;background:#fff;border:2px solid var(--ink);margin:8px 0;text-align:left}
+.rrow.evil{background:#ffe1e1;border-color:#b0201a}
+.rwho{display:flex;flex-direction:column;gap:4px;grid-row:span 2}
+.rrole{font-size:12px;color:#5a4e70;font-weight:900;text-transform:uppercase}
+.rmis{font-size:14px}.rlines{font-size:13px;color:#5a4e70;grid-column:2}
+.rpts{grid-row:1/span 2;grid-column:3;font:400 30px Ranchers,'Lilita One';text-align:right}
+.rpts small{display:block;font:900 12px Nunito;color:#5a4e70}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="flashOv"></div>
+<div id="banner"><div id="bnT"></div><div id="bnS"></div></div>
+
+<div id="menu" class="screen on"><div class="panel">
+  <h1>Helping Hands</h1>
+  <div class="how">
+    <div><b>Einer schlafwandelt</b>Er sieht nur, was seine Kerze beleuchtet, und muss trotzdem springen.</div>
+    <div><b>Alle anderen sind Hände</b>Sie sehen alles und sind seine Trittsteine. Eine allein schafft es nie.</div>
+    <div><b>Und jede lügt ein bisschen</b>Jede Hand hat einen geheimen Auftrag. Manchmal ist eine der Verräter.</div>
+  </div>
+  <div class="row"><label for="nameIn" class="small">Dein Name</label><input id="nameIn" maxlength="16" placeholder="Name" autocomplete="off"></div>
+  <div class="row" id="invRow"><button class="btn" id="invBtn"></button><button class="btn alt" id="ownBtn">Eigener Raum</button></div>
+  <div class="row own"><button class="btn" id="createBtn">Raum erstellen</button><label for="codeIn" class="small">oder</label><input id="codeIn" maxlength="4" placeholder="ABCD" autocomplete="off" aria-label="Raumcode"><button class="btn alt" id="joinBtn">Beitreten</button></div>
+  <div class="row own"><button class="btn alt" id="soloBtn">Solo-Probe</button><span class="small">Allein ausprobieren: Tastatur = er, Maus = die Hände.</span></div>
+  <div id="roomList"></div>
+  <div class="err" id="menuErr" role="status"></div>
+  <p class="small">3 bis 6 Spieler, jeder am eigenen PC mit Maus und Tastatur. Am besten redet ihr nebenbei, zum Beispiel über Discord.</p>
+  <div class="row"><claude-share></claude-share><label class="small" id="localRow"><input type="checkbox" id="localChk" style="min-height:0;width:18px;height:18px;vertical-align:middle"> Testmodus: mehrere Fenster auf diesem PC</label></div>
+</div></div>
+
+<div id="lobby" class="screen"><div class="panel">
+  <h2>Raum</h2>
+  <div class="code" id="lobbyCode">----</div>
+  <p id="lobbyNote"></p>
+  <p class="small" id="lobbyHow"></p>
+  <div class="row"><button class="btn alt" id="copyBtn">Einladungslink kopieren</button><input id="linkOut" readonly aria-label="Einladungslink"></div>
+  <ul id="lobbyList"></ul>
+  <div id="hostBox">
+    <div class="row"><label for="target">Gewonnen hat, wer zuerst</label><select id="target"><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option></select><span>Punkte hat</span></div>
+    <div class="row"><label for="oilSel">Öl am Start</label><select id="oilSel"><option value="8">8 Tropfen (gemütlich)</option><option value="6" selected>6 Tropfen (normal)</option><option value="4">4 Tropfen (fies)</option></select></div>
+    <div class="row" id="warmRow"><label class="check"><input type="checkbox" id="warmChk" checked> Mit kurzer Übungsrunde anfangen (empfohlen)</label></div>
+    <div class="row"><button class="btn" id="startBtn">Los geht's</button></div>
+  </div>
+  <p id="guestWait" class="small">Warte, bis der Gastgeber startet …</p>
+</div></div>
+
+<div id="role" class="screen"><div class="panel">
+  <div id="roleBadge"></div>
+  <div id="roleText"></div>
+  <div id="roleMission" class="mission"></div>
+  <p id="roleKeys"></p>
+  <p class="small" id="roleSecret">Zeig deinen Bildschirm niemandem. Deinen Auftrag behältst du für dich.</p>
+  <div class="row"><button class="btn" id="readyBtn">Bereit</button></div>
+</div></div>
+
+<div id="vote" class="screen"><div class="panel">
+  <h2>Wer hatte welchen Auftrag?</h2>
+  <p>Streitet euch ruhig noch kurz. Dann tippt jeder heimlich, 1 Punkt pro Treffer. <span id="voteLeft"></span></p>
+  <div id="voteList"></div>
+  <div class="row"><button class="btn" id="voteBtn">Abschicken</button></div>
+</div></div>
+
+<div id="warmend" class="screen"><div class="panel">
+  <h2>Das könnt ihr. Jetzt wird gelogen.</h2>
+  <ul id="warmList">
+    <li><b>Jede Hand bekommt einen geheimen Auftrag.</b> Er zählt nur, wenn der Schlafwandler trotzdem durch die Tür kommt.</li>
+    <li><b>Manchmal ist eine Hand der Verräter</b> und will, dass er es gar nicht schafft.</li>
+    <li><b>Jeder Sturz kostet jetzt Öl.</b> Ist es leer, geht das Licht aus und das Level ist verloren.</li>
+    <li>Am Ende tippt jeder, wer was vorhatte. Danach seht ihr, wer gelogen hat.</li>
+  </ul>
+  <p id="warmSolo">Ab jetzt kostet jeder Sturz Öl. Geheimnisse und Verrat gibt es nur mit Freunden.</p>
+  <div class="row"><button class="btn" id="warmBtn">Level 1 starten</button></div>
+  <p id="warmWait" class="small">Der Gastgeber startet gleich Level 1.</p>
+</div></div>
+
+<div id="replay" class="screen"><div class="top"><h2>Was er nicht gesehen hat</h2><div id="repNo"></div></div><div class="bot"><div id="repText"></div><button class="btn alt" id="repSkip" type="button">Überspringen</button></div></div>
+
+<div id="results" class="screen"><div class="panel">
+  <h2 id="resTitle"></h2>
+  <div id="resLog"></div>
+  <div id="resList"></div>
+  <div class="row"><button class="btn" id="nextBtn">Nächstes Level</button></div>
+  <p id="resWait" class="small">Der Gastgeber startet das nächste Level.</p>
+</div></div>
+
+<div id="pause" class="screen"><div class="panel" style="width:min(420px,100%)"><h2>Pause</h2><p class="small">Mit Freunden läuft das Spiel im Hintergrund weiter.</p><div class="row"><button class="btn" id="resumeBtn">Weiter</button><button class="btn alt" id="stopBtn">Level abbrechen</button><button class="btn alt" id="quitBtn">Zum Menü</button></div></div></div>
+
+<div id="hud">
+  <div id="hudTL"><div id="hudBadge"></div><div id="hudMission"></div><div id="hudSecret"></div></div>
+  <div id="hudTop"><div id="hudDots"></div><div id="hudRoom"></div><div id="hudHint"></div></div>
+  <div id="hudPlayers"></div>
+  <div id="hudBL"><div id="hudSay"></div><div id="hudKeys"></div></div>
+  <div id="hudBR">
+    <div id="oilBox"><div id="dropsLabel">Sein Öl</div><div id="drops"></div></div>
+    <div id="flashKey"><kbd>F</kbd> aufblitzen</div>
+    <div id="kraftBox"><div id="kraftLabel">Deine Kraft · nur du siehst sie</div><div id="kraftBar"><div id="kraftFill"></div></div><div id="slapBar" title="Klaps"><div id="slapFill"></div></div></div>
+  </div>
+</div>
+<div id="coach" role="status"></div>
+<div id="netPill" class="pill" role="status"></div>
+<div id="focusPill" class="pill">Klick ins Bild, dann geht es weiter</div>
+<div id="hold"><div id="holdText"></div><button class="btn alt" id="holdBtn" type="button">Nicht warten</button></div>
+<button id="muteBtn" type="button">Ton: an</button>
+
+<script src="peerjs.min.js"></script>
+<script src="ink.js"></script>
+<script src="level.js"></script>
+<script src="figures.js"></script>
+<script src="props.js"></script>
+<script src="worlds.js"></script>
+<script src="sound.js"></script>
+<script src="relay.js"></script>
+<script src="net.js"></script>
+<script src="view.js"></script>
+<script src="game.js"></script>
+<script src="flow.js"></script>
+<script src="extras.js"></script>
+</body>
+</html>
