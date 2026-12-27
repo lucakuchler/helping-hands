@@ -108,6 +108,9 @@ input,select{font:900 18px Nunito,system-ui,sans-serif;padding:10px 14px;border-
 #drops b{font-size:15px;color:var(--gold)}
 #lobbyList li.gone{opacity:.55}.kick{border:0;background:none;font-size:18px;min-width:32px;min-height:32px}
 #invRow,#linkOut{display:none}.invited #invRow{display:flex}.invited .own{display:none}#linkOut{width:min(420px,80%);font-size:14px}
+/* the button that goes on is always in sight, however small the window */
+.foot{position:sticky;bottom:-26px;z-index:2;margin:12px -32px -26px;padding:8px 32px 24px;background:linear-gradient(#f8ebc900,var(--paper) 10px)}#hostBox .foot{margin-bottom:-26px}.foot:has(button[style*="none"]){display:none}
+@media(max-height:730px){#lobbyList{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;max-width:560px}#lobbyList li{margin:0}.code{font-size:44px}#lobby h2{font-size:28px}.panel{padding-top:18px}.panel h1{font-size:54px}}
 #lobbyNote{font-weight:900;color:#8a3a1c}#lobbyNote:empty{display:none}
 .check{display:inline-flex;gap:10px;align-items:center;font-weight:900}.check input{min-height:0;width:22px;height:22px}
 #roomList{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:12px}#roomList:empty{display:none}
@@ -163,7 +166,7 @@ input,select{font:900 18px Nunito,system-ui,sans-serif;padding:10px 14px;border-
     <div class="row"><label for="target">Gewonnen hat, wer zuerst</label><select id="target"><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option></select><span>Punkte hat</span></div>
     <div class="row"><label for="oilSel">Öl am Start</label><select id="oilSel"><option value="8">8 Tropfen (gemütlich)</option><option value="6" selected>6 Tropfen (normal)</option><option value="4">4 Tropfen (fies)</option></select></div>
     <div class="row" id="warmRow"><label class="check"><input type="checkbox" id="warmChk" checked> Mit kurzer Übungsrunde anfangen (empfohlen)</label></div>
-    <div class="row"><button class="btn" id="startBtn">Los geht's</button></div>
+    <div class="row foot"><button class="btn" id="startBtn">Los geht's</button></div>
   </div>
   <p id="guestWait" class="small">Warte, bis der Gastgeber startet …</p>
 </div></div>
@@ -174,14 +177,14 @@ input,select{font:900 18px Nunito,system-ui,sans-serif;padding:10px 14px;border-
   <div id="roleMission" class="mission"></div>
   <p id="roleKeys"></p>
   <p class="small" id="roleSecret">Zeig deinen Bildschirm niemandem. Deinen Auftrag behältst du für dich.</p>
-  <div class="row"><button class="btn" id="readyBtn">Bereit</button></div>
+  <div class="row foot"><button class="btn" id="readyBtn">Bereit</button></div>
 </div></div>
 
 <div id="vote" class="screen"><div class="panel">
   <h2>Wer hatte welchen Auftrag?</h2>
   <p>Streitet euch ruhig noch kurz. Dann tippt jeder heimlich, 1 Punkt pro Treffer. <span id="voteLeft"></span></p>
   <div id="voteList"></div>
-  <div class="row"><button class="btn" id="voteBtn">Abschicken</button></div>
+  <div class="row foot"><button class="btn" id="voteBtn">Abschicken</button></div>
 </div></div>
 
 <div id="warmend" class="screen"><div class="panel">
@@ -203,7 +206,7 @@ input,select{font:900 18px Nunito,system-ui,sans-serif;padding:10px 14px;border-
   <h2 id="resTitle"></h2>
   <div id="resLog"></div>
   <div id="resList"></div>
-  <div class="row"><button class="btn" id="nextBtn">Nächstes Level</button></div>
+  <div class="row foot"><button class="btn" id="nextBtn">Nächstes Level</button></div>
   <p id="resWait" class="small">Der Gastgeber startet das nächste Level.</p>
 </div></div>
 

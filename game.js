@@ -250,10 +250,10 @@ function handStep(h, dt) {
     }
   }
   h.lp = h.limpT > 0 ? 1 : 0; h.dx = h.x; h.dy = h.y;
-  h.sendT -= dt; if (h.sendT <= 0 && !S.solo) { h.sendT = 1 / 30; NET.state({ t: 'hd', id: h.id, x: +h.x.toFixed(3), y: +h.y.toFixed(3), fl: h.fl, pt: h.pt, lp: h.lp, gb: h.gb, sk: h.sk }); }
+  h.sendT -= dt; if (h.sendT <= 0 && !S.solo) { h.sendT = 1 / 30; NET.state({ t: 'hd', l: L().key, id: h.id, x: +h.x.toFixed(3), y: +h.y.toFixed(3), fl: h.fl, pt: h.pt, lp: h.lp, gb: h.gb, sk: h.sk }); }
 }
-NET.on('hd', m => { const h = hands[m.id]; if (!h || m.id === me()) return; if (h.lp && !m.lp) h.ar = 0; h.x = m.x; h.y = m.y; h.fl = m.fl; h.pt = m.pt; h.lp = m.lp; h.gb = m.gb; h.sk = m.sk; });
-NET.on('hs', m => { if (amHero() || !LV) return; const h = hero; h.x = m.x; h.y = m.y; h.f = m.f; h.an = m.an; h.ax = m.ax; h.ay = m.ay; h.d = m.d; h.w = m.w; h.mv = m.mv; h.gnd = !!m.gn; h.frz = m.z; h.on = m.an; h.burn = m.b; if (m.c != null && LV.cats[0]) LV.cats[0].w = m.c; });
+NET.on('hd', m => { if (!L() || m.l !== L().key) return; const h = hands[m.id]; if (!h || m.id === me()) return; if (h.lp && !m.lp) h.ar = 0; h.x = m.x; h.y = m.y; h.fl = m.fl; h.pt = m.pt; h.lp = m.lp; h.gb = m.gb; h.sk = m.sk; });
+NET.on('hs', m => { if (amHero() || !LV || !L() || m.l !== L().key) return; const h = hero; h.x = m.x; h.y = m.y; h.f = m.f; h.an = m.an; h.ax = m.ax; h.ay = m.ay; h.d = m.d; h.w = m.w; h.mv = m.mv; h.gnd = !!m.gn; h.frz = m.z; h.on = m.an; h.burn = m.b; if (m.c != null && LV.cats[0]) LV.cats[0].w = m.c; });
 
 /* ================= LOOP ================= */
 let last = performance.now(), heroSendT = 0;
@@ -263,7 +263,7 @@ function tick(dt) {
     L().t += dt;
     for (const id in hands) { const h = hands[id]; h._px = h.dx; h._py = h.dy; if (playing && isLocalHand(id) && !(amHero() && !S.solo)) handStep(h, dt); else if (hero.an === id && simHero()) { h.dx = hero.ax; h.dy = hero.ay; } else { const k = 1 - Math.exp(-dt * 20); h.dx += (h.x - h.dx) * k; h.dy += (h.y - h.dy) * k; } h.spd = lerp(h.spd, Math.hypot(h.dx - h._px, h.dy - h._py) / Math.max(dt, .004), 1 - Math.exp(-dt * 7)); }
     LV.gates.forEach(q => { const h = Object.values(hands).find(o => o.gb === q.h + 1); if (h) q.by = h.id; const o0 = q.o; q.o = h ? Math.min(GATE_H, q.o + dt * 5.5) : Math.max(0, q.o - dt * 13); q.v = (q.o - o0) / Math.max(dt, .001); if (o0 > .3 && q.o === 0) sfx('gate'); q.pull = lerp(q.pull || 0, h ? 1 : 0, 1 - Math.exp(-dt * 14)); });
-    if (playing && simHero()) { heroStep(dt); heroSendT -= dt; if (heroSendT <= 0 && !S.solo) { heroSendT = 1 / 30; const c = LV.cats[0]; NET.state({ t: 'hs', x: +hero.x.toFixed(3), y: +hero.y.toFixed(3), f: hero.f, an: hero.an, ax: +(hero.ax || 0).toFixed(3), ay: +(hero.ay || 0).toFixed(3), d: hero.d, w: +hero.w.toFixed(2), mv: Math.abs(hero.vx) > .5 ? 1 : 0, gn: hero.gnd ? 1 : 0, z: hero.frz > 0 ? 1 : 0, b: Math.round(hero.burn), c: c ? +c.w.toFixed(2) : null }); } }
+    if (playing && simHero()) { heroStep(dt); heroSendT -= dt; if (heroSendT <= 0 && !S.solo) { heroSendT = 1 / 30; const c = LV.cats[0]; NET.state({ t: 'hs', l: L().key, x: +hero.x.toFixed(3), y: +hero.y.toFixed(3), f: hero.f, an: hero.an, ax: +(hero.ax || 0).toFixed(3), ay: +(hero.ay || 0).toFixed(3), d: hero.d, w: +hero.w.toFixed(2), mv: Math.abs(hero.vx) > .5 ? 1 : 0, gn: hero.gnd ? 1 : 0, z: hero.frz > 0 ? 1 : 0, b: Math.round(hero.burn), c: c ? +c.w.toFixed(2) : null }); } }
     if (simHero()) { hero.dispX = hero.x; hero.dispY = hero.y; } else { const k = 1 - Math.exp(-dt * 17); hero.dispX += (hero.x - hero.dispX) * k; hero.dispY += (hero.y - hero.dispY) * k; if (Math.abs(hero.x - hero.dispX) > 3.5) { hero.dispX = hero.x; hero.dispY = hero.y; } if (hero.flash > 0) hero.flash -= dt; LV.cats.forEach(c => { if (c.t > 0) c.t -= dt; }); }
     if (HS && playing && hero.an) HS.stats.hold[hero.an] = (HS.stats.hold[hero.an] || 0) + dt;
     if (!S.held && !S.replay) arrows.forEach((a, id) => { if (a.dl > 0) { a.dl -= dt; return; } a.x -= dt * 7.5; if (a.x < a.end) arrows.delete(id); });

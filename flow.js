@@ -128,10 +128,12 @@ NET.on('vote_', (m, from) => { if (!NET.isHost || !HS || !HS.opts || !L()) retur
 function countVotes() { const c = crewHere(), n = c.filter(id => HS.votes[id]).length; if (n >= c.length) return hostResults(); NET.broadcast({ t: 'count', n, of: c.length }); onCount({ n, of: c.length }); }
 
 /* a small medal for everybody, worth nothing */
-function medal(id, st) {
+function medal(id, st, had = []) {
   const n = o => o[id] || 0, falls = Object.values(st.falls).reduce((a, b) => a + b, 0), sears = Object.values(st.sear).reduce((a, b) => a + b, 0);
   if (id === L().heroId) return !falls && st.door ? 'Schlafwandel-Profi' : sears > 2 ? 'Feuerteufel' : st.wrong > 1 ? 'Glaubt jedem alles' : falls > 3 ? 'Fallobst' : !st.door ? 'Unsanft geweckt' : 'Traumtänzer';
-  return n(st.lied) ? 'Lügenbaron' : n(st.let) > 1 ? 'Seifenhand' : n(st.saves) ? 'Schutzengel' : n(st.sear) > 1 ? 'Grillgemüse' : n(st.slaps) > 2 && most(st.slaps, id) ? 'Klatschmeister' : n(st.blocks) > 1 && most(st.blocks, id) ? 'Nadelkissen' : n(st.said) > 9 ? 'Plaudertasche' : most(st.lands, id) ? 'Lieblingshand' : !n(st.lands) ? 'Zimmerdeko' : n(st.let) ? 'Butterfinger' : 'Unschuldslamm';
+  const all = Object.values(st.lands).some(Boolean), l = [n(st.lied) && 'Lügenbaron', n(st.let) > 1 && 'Seifenhand', n(st.saves) && 'Schutzengel', n(st.sear) > 1 && 'Grillgemüse', n(st.slaps) > 2 && most(st.slaps, id) && 'Klatschmeister', n(st.blocks) > 1 && most(st.blocks, id) && 'Nadelkissen', n(st.said) > 9 && 'Plaudertasche',
+    all && most(st.lands, id) && 'Lieblingshand', n(st.let) && 'Butterfinger', !n(st.lands) && 'Zimmerdeko', !n(st.lands) && 'Zuschauer', !n(st.said) && 'Stiller Teilhaber', !n(st.lands) && 'Luftnummer', 'Unschuldslamm', 'Dritte Hand von links', 'Ehrenwort-Hand', 'Handlanger', 'Fingerspitzengefühl'].filter(Boolean);
+  return l.find(m => !had.includes(m)) || l[0];
 }
 function hostResults() {
   if (!HS || HS.resDone || !L()) return; HS.resDone = true; clearTimeout(HS.voteTimer); const st = HS.stats, rows = []; S.fails = st.door ? 0 : (S.fails || 0) + 1;
@@ -141,11 +143,11 @@ function hostResults() {
     else { const M = MISSIONS[HS.mis[p.id]];
       if (M.evil) { const vs = crewIds().filter(q => q !== p.id), caught = vs.filter(q => (HS.votes[q] || {})[p.id] === 'traitor').length >= Math.ceil(vs.length / 2); add(st.door ? 0 : caught ? 2 : 4, st.door ? (caught ? 'Gescheitert und erwischt' : 'Verrat gescheitert') : caught ? 'Verrat gelungen, aber erwischt' : 'Verrat gelungen'); }
       else if (st.door) { add(2, 'Er ist durch'); const ok = M.ok(st, p.id); add(ok ? 2 : 0, ok ? 'Auftrag erfüllt' : 'Auftrag nicht erfüllt'); } else add(0, 'Er ist gescheitert'); }
-    if (hit) add(Math.min(2, hit), 'Richtig getippt'); p.score = (p.score | 0) + pts; rows.push({ id: p.id, m: HS.mis[p.id] || null, a: medal(p.id, st), pts, total: p.score, l });
+    if (hit) add(Math.min(2, hit), 'Richtig getippt'); p.score = (p.score | 0) + pts; rows.push({ id: p.id, m: HS.mis[p.id] || null, a: medal(p.id, st, rows.map(q => q.a)), pts, total: p.score, l });
   }
   const seen = new Map(); HS.log.forEach(([r, t]) => { const k = r + t, o = seen.get(k); o ? o[2]++ : seen.set(k, [LV.rooms[r] ? LV.rooms[r].key : 'finale', t, 1]); });
   const log = [...seen.values()].slice(-9).map(([k, t, n]) => [k, n > 1 ? `${t} (${n}-mal)` : t]); if (st.hits) log.push([null, st.hits === 1 ? 'Ein Pfeil hat getroffen.' : `${st.hits} Pfeile haben getroffen.`]); if (st.burn) log.push([null, `Die Kerze ist ${st.burn === 1 ? 'einmal' : st.burn + '-mal'} runtergebrannt, weil es zu lange gedauert hat.`]);
-  const clips = HS.truth.slice().sort((a, b) => b[2] - a[2]).slice(0, 3).sort((a, b) => a[0] - b[0]).map(([i, t]) => [i, t]);
+  const clips = HS.truth.slice().sort((a, b) => b[2] - a[2]).filter((e, i, a) => a.findIndex(q => q[1] === e[1]) === i).slice(0, 3).sort((a, b) => a[0] - b[0]).map(([i, t]) => [i, t]);
   const top = S.players.slice().sort((a, b) => b.score - a.score), win = !S.solo && top[0].score >= S.settings.target ? top[0] : null, m = { t: 'results', rows, log, clips, door: st.door, winner: win ? win.id : null, tie: win && top[1] && top[1].score === win.score ? top[1].id : null }; HS.res = m; NET.broadcast(m); onResults(m);
 }
 NET.on('results', m => { if (L()) onResults(m); });
